@@ -144,7 +144,7 @@ class Bully {
             return null;
         } else {
             try {
-                final Class<?> clazz = Class.forName(value);
+                final Class<?> clazz = Class.forName(value.trim());
 
                 if (!isAssignableFrom(wildcardType, clazz)) {
                     throw new IllegalArgumentException("Specified class " + clazz + " is not compatible with required type " + type);
@@ -159,10 +159,12 @@ class Bully {
     private Object coerceArray(final Class<?> elemType, final String value, final Separator separator) {
         if (value == null) {
             return null;
-        } else if (value.length() == 0) {
+        }
+        final String trimmedValue = value.trim();
+        if (trimmedValue.isEmpty()) {
             return Array.newInstance(elemType, 0);
         } else {
-            final String[] tokens = value.split(separator == null ? Separator.DEFAULT : separator.value());
+            final String[] tokens = trimmedValue.split(separator == null ? Separator.DEFAULT : separator.value());
             final Object targetArray = Array.newInstance(elemType, tokens.length);
 
             for (int idx = 0; idx < tokens.length; idx++) {
@@ -197,8 +199,9 @@ class Bully {
             if (result == null) {
                 throw new IllegalStateException(String.format("Don't know how to handle a '%s' container type for value '%s'", containerType, value));
             }
-            if (value.length() > 0) {
-                for (final String token : value.split(separator == null ? Separator.DEFAULT : separator.value())) {
+            final String trimmedValue = value.trim();
+            if (!trimmedValue.isEmpty()) {
+                for (final String token : trimmedValue.split(separator == null ? Separator.DEFAULT : separator.value())) {
                     result.add(coerce(elemType, token));
                 }
             }
@@ -215,7 +218,7 @@ class Bully {
                 throw new IllegalStateException(String.format("Don't know how to handle a '%s' type for value '%s'", clazz, value));
             }
         }
-        return coercer.coerce(value);
+        return coercer.coerce(value != null ? value.trim() : null);
     }
 
     private Coercer<?> getCoercerFor(final List<Coercible<?>> coercibles, final Class<?> type) {

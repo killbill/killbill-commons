@@ -33,7 +33,7 @@ public class ExactMatchEnumCoercible implements Coercible<Object> {
                         return null;
                     }
                     try {
-                        return m.invoke(null, value);
+                        return m.invoke(null, value.trim());
                     } catch (final Exception e) {
                         throw DefaultCoercibles.convertException(e);
                     }
