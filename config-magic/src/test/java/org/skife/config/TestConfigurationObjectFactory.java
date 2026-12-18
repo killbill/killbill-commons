@@ -17,14 +17,20 @@
 
 package org.skife.config;
 
+import java.net.URI;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -197,6 +203,100 @@ public class TestConfigurationObjectFactory {
         assertEquals(Float.valueOf(Float.MAX_VALUE), config.getBoxedFloatOption());
         assertEquals(Double.MAX_VALUE, config.getDoubleOption(), 0);
         assertEquals(Double.valueOf(Double.MAX_VALUE), config.getBoxedDoubleOption());
+    }
+
+    @Test
+    public void testTypesWithTrailingSpaces() {
+        final ConfigurationObjectFactory c = new AugmentedConfigurationObjectFactory(new Properties() {{
+            setProperty("stringOption", "a string ");
+            setProperty("booleanOption", "true ");
+            setProperty("boxedBooleanOption", " true ");
+            setProperty("byteOption", Byte.toString(Byte.MAX_VALUE) + " ");
+            setProperty("boxedByteOption", " " + Byte.toString(Byte.MAX_VALUE) + " ");
+            setProperty("shortOption", Short.toString(Short.MAX_VALUE) + " ");
+            setProperty("boxedShortOption", Short.toString(Short.MAX_VALUE) + "  ");
+            setProperty("integerOption", Integer.toString(Integer.MAX_VALUE) + " ");
+            setProperty("boxedIntegerOption", " " + Integer.toString(Integer.MAX_VALUE) + " ");
+            setProperty("longOption", Long.toString(Long.MAX_VALUE) + " ");
+            setProperty("boxedLongOption", Long.toString(Long.MAX_VALUE) + " ");
+            setProperty("floatOption", Float.toString(Float.MAX_VALUE) + " ");
+            setProperty("boxedFloatOption", Float.toString(Float.MAX_VALUE) + " ");
+            setProperty("doubleOption", Double.toString(Double.MAX_VALUE) + " ");
+            setProperty("boxedDoubleOption", Double.toString(Double.MAX_VALUE) + " ");
+            setProperty("uriOption", "http://example.com/test ");
+            setProperty("timeSpanOption", "5s ");
+            setProperty("dataAmountOption", "10kB ");
+            setProperty("enumOption", "one ");
+            setProperty("classOption", "java.lang.String ");
+            setProperty("listOption", " one, two ");
+            setProperty("setOption", "ONE, TWO ");
+            setProperty("intArrayOption", "1, 2, 3 ");
+            setProperty("emptyListOption", "   ");
+            setProperty("paramOption.one", "true ");
+        }});
+
+        final Config1 config = c.build(Config1.class);
+        assertEquals("a string", config.getStringOption());
+        assertEquals(true, config.getBooleanOption());
+        assertEquals(Boolean.TRUE, config.getBoxedBooleanOption());
+        assertEquals(Byte.MAX_VALUE, config.getByteOption());
+        assertEquals(Byte.valueOf(Byte.MAX_VALUE), config.getBoxedByteOption());
+        assertEquals(Short.MAX_VALUE, config.getShortOption());
+        assertEquals(Short.valueOf(Short.MAX_VALUE), config.getBoxedShortOption());
+        assertEquals(Integer.MAX_VALUE, config.getIntegerOption());
+        assertEquals(Integer.valueOf(Integer.MAX_VALUE), config.getBoxedIntegerOption());
+        assertEquals(Long.MAX_VALUE, config.getLongOption());
+        assertEquals(Long.valueOf(Long.MAX_VALUE), config.getBoxedLongOption());
+        assertEquals(Float.MAX_VALUE, config.getFloatOption(), 0);
+        assertEquals(Float.valueOf(Float.MAX_VALUE), config.getBoxedFloatOption());
+        assertEquals(Double.MAX_VALUE, config.getDoubleOption(), 0);
+        assertEquals(Double.valueOf(Double.MAX_VALUE), config.getBoxedDoubleOption());
+
+        final ExtendedTypesConfig ext = c.build(ExtendedTypesConfig.class);
+        assertEquals(URI.create("http://example.com/test"), ext.getUriOption());
+        assertEquals(new TimeSpan("5s"), ext.getTimeSpanOption());
+        assertEquals(new DataAmount("10kB"), ext.getDataAmountOption());
+        assertEquals(ConfigEnum.ONE, ext.getEnumOption());
+        assertEquals(String.class, ext.getClassOption());
+        assertEquals(Arrays.asList("one", "two"), ext.getListOption());
+        assertEquals(new LinkedHashSet<ConfigEnum>(Arrays.asList(ConfigEnum.ONE, ConfigEnum.TWO)), ext.getSetOption());
+        assertArrayEquals(new int[]{1, 2, 3}, ext.getIntArrayOption());
+        assertEquals(Collections.emptyList(), ext.getEmptyListOption());
+        assertEquals(true, ext.getParamOption("one"));
+    }
+
+    public interface ExtendedTypesConfig {
+
+        @Config("uriOption")
+        URI getUriOption();
+
+        @Config("timeSpanOption")
+        TimeSpan getTimeSpanOption();
+
+        @Config("dataAmountOption")
+        DataAmount getDataAmountOption();
+
+        @Config("enumOption")
+        ConfigEnum getEnumOption();
+
+        @Config("classOption")
+        Class<?> getClassOption();
+
+        @Config("listOption")
+        List<String> getListOption();
+
+        @Config("setOption")
+        Set<ConfigEnum> getSetOption();
+
+        @Config("intArrayOption")
+        int[] getIntArrayOption();
+
+        @Config("emptyListOption")
+        List<String> getEmptyListOption();
+
+        @Config("paramOption.${key}")
+        @Default("false")
+        boolean getParamOption(@Param("key") String key);
     }
 
     private interface ThingParam {

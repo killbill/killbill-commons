@@ -41,8 +41,9 @@ public class CaseInsensitiveEnumCoercible implements Coercible<Object> {
                 if (value == null) {
                     return null;
                 }
+                final String trimmedValue = value.trim();
                 for (final Object o : values) {
-                    if (value.equalsIgnoreCase(o.toString())) {
+                    if (trimmedValue.equalsIgnoreCase(o.toString())) {
                         return o;
                     }
                 }

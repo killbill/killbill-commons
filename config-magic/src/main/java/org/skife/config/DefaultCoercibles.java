@@ -62,7 +62,7 @@ final class DefaultCoercibles {
                     coercer = new Coercer<Object>() {
                         public Object coerce(final String value) {
                             try {
-                                return value == null ? null : valueOfMethod.invoke(null, value);
+                                return value == null ? null : valueOfMethod.invoke(null, value.trim());
                             } catch (final Exception e) {
                                 throw convertException(e);
                             }
@@ -98,7 +98,7 @@ final class DefaultCoercibles {
                 coercer = new Coercer<Object>() {
                     public Object coerce(final String value) {
                         try {
-                            return value == null ? null : ctor.newInstance(value);
+                            return value == null ? null : ctor.newInstance(value.trim());
                         } catch (final Exception e) {
                             throw convertException(e);
                         }
@@ -135,7 +135,7 @@ final class DefaultCoercibles {
                 coercer = new Coercer<Object>() {
                     public Object coerce(final String value) {
                         try {
-                            return ctor.newInstance(value);
+                            return ctor.newInstance(value == null ? null : value.trim());
                         } catch (final Exception e) {
                             throw convertException(e);
                         }
@@ -152,7 +152,7 @@ final class DefaultCoercibles {
     static final Coercer<Boolean> BOOLEAN_COERCER = new Coercer<Boolean>() {
         @SuppressFBWarnings(value = "NP_BOOLEAN_RETURN_NULL", justification = "Using annotation because cannot excluded via xml")
         public Boolean coerce(final String value) {
-            return value != null ? Boolean.valueOf(value) : null;
+            return value != null ? Boolean.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Boolean> BOOLEAN_COERCIBLE = new Coercible<Boolean>() {
@@ -165,7 +165,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Byte> BYTE_COERCER = new Coercer<Byte>() {
         public Byte coerce(final String value) {
-            return value != null ? Byte.valueOf(value) : null;
+            return value != null ? Byte.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Byte> BYTE_COERCIBLE = new Coercible<Byte>() {
@@ -178,7 +178,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Short> SHORT_COERCER = new Coercer<Short>() {
         public Short coerce(final String value) {
-            return value != null ? Short.valueOf(value) : null;
+            return value != null ? Short.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Short> SHORT_COERCIBLE = new Coercible<Short>() {
@@ -191,7 +191,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Integer> INTEGER_COERCER = new Coercer<Integer>() {
         public Integer coerce(final String value) {
-            return value != null ? Integer.valueOf(value) : null;
+            return value != null ? Integer.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Integer> INTEGER_COERCIBLE = new Coercible<Integer>() {
@@ -204,7 +204,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Long> LONG_COERCER = new Coercer<Long>() {
         public Long coerce(final String value) {
-            return value != null ? Long.valueOf(value) : null;
+            return value != null ? Long.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Long> LONG_COERCIBLE = new Coercible<Long>() {
@@ -217,7 +217,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Float> FLOAT_COERCER = new Coercer<Float>() {
         public Float coerce(final String value) {
-            return value != null ? Float.valueOf(value) : null;
+            return value != null ? Float.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Float> FLOAT_COERCIBLE = new Coercible<Float>() {
@@ -230,7 +230,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<Double> DOUBLE_COERCER = new Coercer<Double>() {
         public Double coerce(final String value) {
-            return value != null ? Double.valueOf(value) : null;
+            return value != null ? Double.valueOf(value.trim()) : null;
         }
     };
     static final Coercible<Double> DOUBLE_COERCIBLE = new Coercible<Double>() {
@@ -243,7 +243,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<String> STRING_COERCER = new Coercer<String>() {
         public String coerce(final String value) {
-            return value;
+            return value != null ? value.trim() : null;
         }
     };
     static final Coercible<String> STRING_COERCIBLE = new Coercible<String>() {
@@ -256,7 +256,7 @@ final class DefaultCoercibles {
     };
     static final Coercer<URI> URI_COERCER = new Coercer<URI>() {
         public URI coerce(final String value) {
-            return value != null ? URI.create(value) : null;
+            return value != null ? URI.create(value.trim()) : null;
         }
     };
     static final Coercible<URI> URI_COERCIBLE = new Coercible<URI>() {
